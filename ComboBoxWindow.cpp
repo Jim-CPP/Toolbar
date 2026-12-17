@@ -7,8 +7,23 @@ HWND g_hWndComboBox;
 
 int ComboBoxWindowAddText( LPCTSTR lpszText )
 {
-	// Add text to combo box window
-	return SendMessage( g_hWndComboBox, CB_ADDSTRING, ( WPARAM )NULL, ( LPARAM )lpszText );
+	int nResult = -1;
+
+	COMBOBOXEXITEM comboBoxExItem;
+
+	// Clear combo box item structure
+	ZeroMemory( &comboBoxExItem, sizeof( comboBoxExItem ) );
+
+	// Initialise combo box item structure
+	comboBoxExItem.mask			= CBEIF_TEXT;
+	comboBoxExItem.iItem		= -1; // -1 to insert at end of list
+	comboBoxExItem.pszText		= ( LPTSTR )lpszText;
+	comboBoxExItem.cchTextMax	= STRING_LENGTH;
+
+	// Add item to combo box window
+	nResult = SendMessage( g_hWndComboBox, CBEM_INSERTITEM, ( WPARAM )NULL, ( LPARAM )&comboBoxExItem );
+
+	return nResult;
 
 } // End of function ComboBoxWindowAddText
 
@@ -43,7 +58,7 @@ BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont )
 		nWindowHeight	= ( rcComboBox.bottom - rcComboBox.top );
 
 		// Move windows
-		MoveWindow( hWndParent, rcParent.left, rcParent.top, nWindowWidth, nWindowHeight, TRUE );
+		MoveWindow( hWndParent, rcParent.left, rcParent.top, nWindowWidth, nWindowHeight - ( WINDOW_BORDER_HEIGHT + WINDOW_BORDER_HEIGHT ), TRUE );
 		MoveWindow( g_hWndComboBox, rcComboBox.left, rcComboBox.top, nWindowWidth, nWindowHeight, TRUE );
 
 		// Set combo box window font
@@ -179,10 +194,19 @@ BOOL ComboBoxWindowLoad( LPCTSTR lpszFileName, BOOL bAddAboutItem )
 			LPTSTR lpszFileText = new char[ dwFileSize + sizeof( char ) ];
 
 			// Read file text
-			if(ReadFile( hFile, lpszFileText, dwFileSize, NULL, NULL ) )
+			if( ReadFile( hFile, lpszFileText, dwFileSize, NULL, NULL ) )
 			{
 				// Successfully read file text
 				LPTSTR lpszItem;
+				COMBOBOXEXITEM comboBoxExItem;
+
+				// Clear combo box item structure
+				ZeroMemory( &comboBoxExItem, sizeof( comboBoxExItem ) );
+
+				// Initialise combo box item structure
+				comboBoxExItem.mask			= CBEIF_TEXT;
+				comboBoxExItem.iItem		= -1; // -1 to insert at end of list
+				comboBoxExItem.cchTextMax	= STRING_LENGTH;
 
 				// Terminate file text
 				lpszFileText[ dwFileSize ] = ( char )NULL;
@@ -195,8 +219,11 @@ BOOL ComboBoxWindowLoad( LPCTSTR lpszFileName, BOOL bAddAboutItem )
 				{
 					// About item needs to be added to combo box window
 
+					// Update combo box item structure for about item
+					comboBoxExItem.pszText = ( LPTSTR )COMBO_BOX_WINDOW_ABOUT_MENU_ITEM_TEXT;
+
 					// Add about item to combo box window
-					SendMessage( g_hWndComboBox, CB_ADDSTRING, ( WPARAM )NULL, ( LPARAM )COMBO_BOX_WINDOW_ABOUT_MENU_ITEM_TEXT );
+					SendMessage( g_hWndComboBox, CBEM_INSERTITEM, ( WPARAM )NULL, ( LPARAM )&comboBoxExItem );
 
 				} // End of about item needs to be added to combo box window
 
@@ -209,8 +236,11 @@ BOOL ComboBoxWindowLoad( LPCTSTR lpszFileName, BOOL bAddAboutItem )
 				// Loop through all items in file text
 				while( lpszItem )
 				{
+					// Update combo box item structure for current item
+					comboBoxExItem.pszText = lpszItem;
+
 					// Add current item to combo box window
-					if( SendMessage( g_hWndComboBox, CB_ADDSTRING, ( WPARAM )NULL, ( LPARAM )lpszItem ) != CB_ERR )
+					if( SendMessage( g_hWndComboBox, CBEM_INSERTITEM, ( WPARAM )NULL, ( LPARAM )&comboBoxExItem ) != CB_ERR )
 					{
 						// Successfully added current item to combo box window
 

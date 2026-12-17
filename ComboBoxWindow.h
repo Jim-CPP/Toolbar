@@ -3,13 +3,14 @@
 #pragma once
 
 #include <windows.h>
+#include <commctrl.h>
 
 #include "Ascii.h"
 #include "Common.h"
 
-#define COMBO_BOX_WINDOW_CLASS_NAME												WC_COMBOBOX
+#define COMBO_BOX_WINDOW_CLASS_NAME												WC_COMBOBOXEX
 
-#define COMBO_BOX_WINDOW_EXTENDED_STYLE											WS_EX_STATICEDGE
+#define COMBO_BOX_WINDOW_EXTENDED_STYLE											0
 #define COMBO_BOX_WINDOW_TEXT													NULL
 #define COMBO_BOX_WINDOW_STYLE													( CBS_DROPDOWN | WS_CHILD | WS_VISIBLE )
 

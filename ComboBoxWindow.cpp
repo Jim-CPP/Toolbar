@@ -32,7 +32,7 @@ int ComboBoxWindowAddText( LPCTSTR lpszText )
 
 } // End of function ComboBoxWindowAddText
 
-BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont )
+BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont, HIMAGELIST hImageList )
 {
 	BOOL bResult = FALSE;
 
@@ -43,8 +43,6 @@ BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont )
 	if( g_hWndComboBox )
 	{
 		// Successfully created combo box window
-		HIMAGELIST hImageList;
-		SHFILEINFO shFileInformation;
 		RECT rcParent;
 		RECT rcComboBox;
 		int nWindowWidth;
@@ -70,9 +68,6 @@ BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont )
 
 		// Set combo box window font
 		SendMessage( g_hWndComboBox, WM_SETFONT, ( WPARAM )hFont, ( LPARAM )TRUE );
-
-		// Get system image list
-		hImageList = ( HIMAGELIST )SHGetFileInfo( NULL, 0, &shFileInformation, sizeof( SHFILEINFO ), ( SHGFI_SYSICONINDEX | SHGFI_SMALLICON ) );
 
 		// Assign system image list to combo box window
 		SendMessage( g_hWndComboBox, CBEM_SETIMAGELIST, ( WPARAM )NULL, ( LPARAM )hImageList );

@@ -23,7 +23,7 @@
 
 int ComboBoxWindowAddText( LPCTSTR lpszText );
 
-BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont );
+BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont, HIMAGELIST hImageList );
 
 LRESULT ComboBoxWindowHandleCommandMessage( HWND hWndParent, WPARAM wParam, LPARAM lParam, int( *lpAboutFunction )( HWND hWndParent ) );
 

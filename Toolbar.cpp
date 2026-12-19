@@ -41,6 +41,8 @@ LRESULT CALLBACK MainWindowProcedure( HWND hWndMain, UINT uMessage, WPARAM wPara
 			// A create message
 			HINSTANCE hInstance;
 			HFONT hFont;
+			HIMAGELIST hImageList;
+			SHFILEINFO shFileInformation;
 
 			// Get instance
 			hInstance = ( ( LPCREATESTRUCT )lParam )->hInstance;
@@ -48,8 +50,11 @@ LRESULT CALLBACK MainWindowProcedure( HWND hWndMain, UINT uMessage, WPARAM wPara
 			// Get font
 			hFont = ( HFONT )GetStockObject( DEFAULT_GUI_FONT );
 
+			// Get system image list
+			hImageList = ( HIMAGELIST )SHGetFileInfo( NULL, 0, &shFileInformation, sizeof( SHFILEINFO ), ( SHGFI_SYSICONINDEX | SHGFI_SMALLICON ) );
+
 			// Create combo box window
-			if( ComboBoxWindowCreate( hWndMain, hInstance, hFont ) )
+			if( ComboBoxWindowCreate( hWndMain, hInstance, hFont, hImageList ) )
 			{
 				// Successfully created combo box window
 

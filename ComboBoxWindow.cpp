@@ -10,15 +10,20 @@ int ComboBoxWindowAddText( LPCTSTR lpszText )
 	int nResult = -1;
 
 	COMBOBOXEXITEM comboBoxExItem;
+	SHFILEINFO shFileInformation;
 
 	// Clear combo box item structure
 	ZeroMemory( &comboBoxExItem, sizeof( comboBoxExItem ) );
 
+	// Get item file information
+	SHGetFileInfo( lpszText, FILE_ATTRIBUTE_DIRECTORY, &shFileInformation, sizeof( shFileInformation ), SHGFI_SYSICONINDEX );
+
 	// Initialise combo box item structure
-	comboBoxExItem.mask			= CBEIF_TEXT;
+	comboBoxExItem.mask			= ( CBEIF_TEXT | CBEIF_IMAGE );
 	comboBoxExItem.iItem		= -1; // -1 to insert at end of list
 	comboBoxExItem.pszText		= ( LPTSTR )lpszText;
 	comboBoxExItem.cchTextMax	= STRING_LENGTH;
+	comboBoxExItem.iImage		= shFileInformation.iIcon;
 
 	// Add item to combo box window
 	nResult = SendMessage( g_hWndComboBox, CBEM_INSERTITEM, ( WPARAM )NULL, ( LPARAM )&comboBoxExItem );
@@ -38,6 +43,8 @@ BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont )
 	if( g_hWndComboBox )
 	{
 		// Successfully created combo box window
+		HIMAGELIST hImageList;
+		SHFILEINFO shFileInformation;
 		RECT rcParent;
 		RECT rcComboBox;
 		int nWindowWidth;
@@ -63,6 +70,12 @@ BOOL ComboBoxWindowCreate( HWND hWndParent, HINSTANCE hInstance, HFONT hFont )
 
 		// Set combo box window font
 		SendMessage( g_hWndComboBox, WM_SETFONT, ( WPARAM )hFont, ( LPARAM )TRUE );
+
+		// Get system image list
+		hImageList = ( HIMAGELIST )SHGetFileInfo( NULL, 0, &shFileInformation, sizeof( SHFILEINFO ), ( SHGFI_SYSICONINDEX | SHGFI_SMALLICON ) );
+
+		// Assign system image list to combo box window
+		SendMessage( g_hWndComboBox, CBEM_SETIMAGELIST, ( WPARAM )NULL, ( LPARAM )hImageList );
 
 		// Update return value
 		bResult = TRUE;
@@ -199,12 +212,13 @@ BOOL ComboBoxWindowLoad( LPCTSTR lpszFileName, BOOL bAddAboutItem )
 				// Successfully read file text
 				LPTSTR lpszItem;
 				COMBOBOXEXITEM comboBoxExItem;
+				SHFILEINFO shFileInformation;
 
 				// Clear combo box item structure
 				ZeroMemory( &comboBoxExItem, sizeof( comboBoxExItem ) );
 
 				// Initialise combo box item structure
-				comboBoxExItem.mask			= CBEIF_TEXT;
+				comboBoxExItem.mask			= ( CBEIF_TEXT | CBEIF_IMAGE );
 				comboBoxExItem.iItem		= -1; // -1 to insert at end of list
 				comboBoxExItem.cchTextMax	= STRING_LENGTH;
 
@@ -220,7 +234,8 @@ BOOL ComboBoxWindowLoad( LPCTSTR lpszFileName, BOOL bAddAboutItem )
 					// About item needs to be added to combo box window
 
 					// Update combo box item structure for about item
-					comboBoxExItem.pszText = ( LPTSTR )COMBO_BOX_WINDOW_ABOUT_MENU_ITEM_TEXT;
+					comboBoxExItem.pszText	= ( LPTSTR )COMBO_BOX_WINDOW_ABOUT_MENU_ITEM_TEXT;
+					comboBoxExItem.iImage	= -1; // -1 for no icon
 
 					// Add about item to combo box window
 					SendMessage( g_hWndComboBox, CBEM_INSERTITEM, ( WPARAM )NULL, ( LPARAM )&comboBoxExItem );
@@ -236,8 +251,12 @@ BOOL ComboBoxWindowLoad( LPCTSTR lpszFileName, BOOL bAddAboutItem )
 				// Loop through all items in file text
 				while( lpszItem )
 				{
+					// Get item file information
+					SHGetFileInfo( lpszItem, FILE_ATTRIBUTE_DIRECTORY, &shFileInformation, sizeof( shFileInformation ), SHGFI_SYSICONINDEX );
+
 					// Update combo box item structure for current item
-					comboBoxExItem.pszText = lpszItem;
+					comboBoxExItem.pszText	= lpszItem;
+					comboBoxExItem.iImage	= shFileInformation.iIcon;
 
 					// Add current item to combo box window
 					if( SendMessage( g_hWndComboBox, CBEM_INSERTITEM, ( WPARAM )NULL, ( LPARAM )&comboBoxExItem ) != CB_ERR )
@@ -267,6 +286,7 @@ BOOL ComboBoxWindowLoad( LPCTSTR lpszFileName, BOOL bAddAboutItem )
 				bResult = TRUE;
 
 			} // End of successfully read file text
+
 			// Free string memory
 			delete [] lpszFileText;
 
